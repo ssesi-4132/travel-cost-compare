@@ -140,7 +140,8 @@ td.na{color:var(--mute)}
 .dsum{font-size:13px;color:var(--mute)}.dsum.over{color:var(--neg);font-weight:600}
 .dl{list-style:none;margin:6px 0 0;padding:0 0 0 16px;font-size:13px;color:var(--mute)}
 .dl li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
-.dl li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dl li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink);font-weight:600}
+.dl li small{font-weight:400;color:var(--mute);font-size:12px}
 .sw{display:flex;gap:10px}
 .sw label{cursor:pointer;margin:0}
 .sw input{position:absolute;opacity:0;pointer-events:none}
@@ -319,10 +320,11 @@ function barCard(key,title,unit,rows,col,sentence,wide){
       <span class="bv num">${none?'기록 없음':won(r.v)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</span>
       <span class="bt">${none?'':`<i style="width:${(r.v/mx*100).toFixed(1)}%;background:var(--t${col.get(r.t.id)})"></i>`}</span></button>`;
     if(openMemo.has(mk)){
-      const ds=r.t.details?.[key]||[];
-      h+=`<div class="bmemo">${esc(fmtDate(r.t.start))} · ${esc(span(r.t,r.m))}${r.t.memo?' · '+esc(r.t.memo):''}${ds.length?' · 아래는 일행 전체가 쓴 금액':''}</div>`;
+      const ds=r.t.details?.[key]||[],F=mode==='fam',fr=(F?r.m.fam:1)/r.m.p,lab=F?'우리 가족':'1인';
+      const amt=a=>won(a*fr)+(fr<1?` <small>(${won(a)})</small>`:'');
+      h+=`<div class="bmemo">${esc(fmtDate(r.t.start))} · ${esc(span(r.t,r.m))}${r.t.memo?' · '+esc(r.t.memo):''}${ds.length?` · 아래는 ${lab} 금액${fr<1?', 괄호는 일행 전체 금액':''}`:''}</div>`;
       if(ds.length){const tot=r.t.amounts?.[key]||0,sum=ds.reduce((a,d)=>a+d.a,0);
-        h+='<ul class="dl">'+ds.map(d=>`<li><span>${esc(d.n||'이름 없음')}</span><span>${won(d.a)}</span></li>`).join('')+(tot>sum?`<li><span>그 외</span><span>${won(tot-sum)}</span></li>`:'')+'</ul>'}
+        h+='<ul class="dl">'+ds.map(d=>`<li><span>${esc(d.n||'이름 없음')}</span><span>${amt(d.a)}</span></li>`).join('')+(tot>sum?`<li><span>그 외</span><span>${amt(tot-sum)}</span></li>`:'')+'</ul>'}
     }
   }
   if(sentence)h+=`<p class="say">${sentence}</p>`;
