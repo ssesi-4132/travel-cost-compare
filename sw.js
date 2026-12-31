@@ -1,6 +1,6 @@
 // 인터넷이 되면 최신 화면을, 안 되거나 3초 넘게 걸리면 저장해 둔 화면을 보여 준다.
 // 여행 기록은 여기 저장하지 않는다 (기록은 index.html이 브라우저 저장소에 따로 보관).
-const CACHE='tcc-v4';
+const CACHE='tcc-v5';
 const SHELL=['./','manifest.webmanifest','icon-192.png','fonts/Paperlogy-7Bold.ttf','fonts/Paperlogy-8ExtraBold.ttf','fonts/Pretendard-Regular.otf','fonts/Pretendard-SemiBold.otf','fonts/Pretendard-Bold.otf'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('tcc-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>여행 경비 비교</title>
-<meta name="claude:search" content="다녀온 여행들의 경비를 막대 그래프로 나란히 비교하는 앱. 여행마다 항공, 숙박, 식비, 현지 교통, 입장료, 쇼핑, 기타 합계를 적으면 1인 1일 식비, 1인 1박 숙박비, 1인 항공료를 계산해 어느 여행이 더 비쌌는지 보여준다. 짙은 남색 카드에 큰 숫자와 청록 포인트를 쓴 모바일 화면. 여행 가계부 비교, 여행 지출 분석기.">
+<meta name="claude:search" content="다녀온 여행들의 경비를 막대 그래프로 나란히 비교하는 앱. 여행마다 항공, 숙박, 식비, 현지 교통, 입장료, 쇼핑, 기타 합계를 적으면 여행 한 번에 1인 또는 우리 가족이 쓴 금액을 계산해 어느 여행이 더 비쌌는지 보여준다. 짙은 남색 카드에 큰 숫자와 청록 포인트를 쓴 모바일 화면. 여행 가계부 비교, 여행 지출 분석기.">
 <meta name="theme-color" content="#eff3f6" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#0a0f15" media="(prefers-color-scheme:dark)">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="경비 비교">
 <script>
@@ -14,7 +14,7 @@ if(STANDALONE)document.head.insertAdjacentHTML('beforeend','<link rel="manifest"
 </script>
 <style>
 /*
-SUBJECT: 다녀온 여행들의 경비를 같은 잣대(1인 1일, 1인 1박)로 나란히 놓고 보는 개인용 도구.
+SUBJECT: 다녀온 여행들의 경비를 같은 잣대(1인 또는 우리 가족, 여행 한 번)로 나란히 놓고 보는 개인용 도구.
 LAYOUT: 폰 중심 한 줄. 진한 남색 카드에 큰 숫자 하나 → 알약 탭 3개 → 카테고리별 가로 막대 카드.
 COLOUR: 남색 카드 + 청록 포인트. 여행 4색(청록·귤색·남보라·자주)은 막대 전용, 카테고리 7색은 총액 보기 전용.
 TYPE: Paperlogy(제목·큰 숫자) + Pretendard(본문). 둘 다 앱에 포함.
@@ -224,7 +224,7 @@ textarea{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,
       <div id="bkCopy" hidden><textarea id="bkText" readonly aria-label="백업 내용"></textarea><button class="btn" id="bkCopyBtn" style="margin-top:8px">내용 복사</button></div>
     </div>
     <div class="box"><h2>계산 기준</h2>
-      <p class="note" style="margin-top:6px">1인 기준에서 식비·현지 교통·입장료·쇼핑·기타는 1인 1일당, 숙박은 1인 1박당, 항공·왕복 교통은 1인당으로 나눠요. 1인 1일 현지 경비는 항공·왕복 교통을 뺀 금액이에요. 우리 가족 기준은 1인 금액에 우리 가족 인원을 곱한 금액이에요. 물가 상승은 반영하지 않아요.</p>
+      <p class="note" style="margin-top:6px">모든 금액은 여행 한 번에 쓴 금액이에요. 일수로 나누지 않아요. 1인 기준은 일행 전체 금액을 전체 인원으로 나눈 금액이고, 우리 가족 기준은 거기에 우리 가족 인원을 곱한 금액이에요. 현지 경비는 항공·왕복 교통을 뺀 금액이에요. 숙박은 1박당 금액도 작게 함께 보여줘요. 물가 상승은 반영하지 않아요.</p>
     </div>
   </section>
 </main>
@@ -248,10 +248,10 @@ const CATS=[
   {k:'tickets',n:'입장료·체험',per:'day'},
   {k:'shopping',n:'쇼핑',per:'day'},
   {k:'etc',n:'기타',per:'day'}];
-const UNIT={person:'1인당',night:'1인 1박당',day:'1인 1일당'};
-const WORD={person:'1인',night:'1박에',day:'하루'};
-const FUNIT={person:'우리 가족 합계',night:'우리 가족 1박당',day:'우리 가족 1일당'};
-const FWORD={person:'가족 합계로',night:'1박에',day:'하루'};
+const UNIT={person:'1인당',night:'1인당',day:'1인당'};
+const WORD={person:'',night:'',day:''};
+const FUNIT={person:'우리 가족',night:'우리 가족',day:'우리 가족'};
+const FWORD={person:'',night:'',day:''};
 const SHOW=['lodging','food','transit','tickets','shopping','etc','flight'];
 const MAXSEL=4;
 const EX=[
@@ -278,10 +278,10 @@ function metrics(t){
     if(a==null){per[c.k]=null;if(c.k!=='flight')missing.push(c.n);continue}
     total+=a;hasAny=true;
     if(c.k!=='flight'){localSum+=a;hasLocal=true}
-    per[c.k]=c.per==='person'?a/p:c.per==='night'?(nights>0?a/p/nights:null):a/p/days;
+    per[c.k]=a/p;
   }
   const lod=t.amounts?.lodging;
-  return{days,nights,p,fam,per,missing,daily:hasLocal?localSum/p/days:null,total:hasAny?total:null,room:lod!=null&&nights>0?lod/nights:null};
+  return{days,nights,p,fam,per,missing,daily:hasLocal?localSum/p:null,night:lod!=null&&nights>0?lod/p/nights:null,total:hasAny?total:null,room:lod!=null&&nights>0?lod/nights:null};
 }
 const shown=()=>trips.length?trips:(loaded?EX:[]);
 const byDate=a=>a.slice().sort((x,y)=>(dnum(x.start)||0)-(dnum(y.start)||0)||String(x.id).localeCompare(String(y.id)));
@@ -337,7 +337,7 @@ function renderHero(list){
   if(pm&&pm.daily!=null&&day!=null){const d=day-pm.daily*(F?pm.fam:1);cmp=`<span>${esc(prev.name)} 대비</span><b class="num ${d>0?'up':'down'}">${d>0?'+':'−'}${won(Math.abs(d))}</b>`}
   el.innerHTML=`<small>최근 여행 · ${esc(t.name)}</small>
     <div class="big num">${day!=null?won(day):'–'}</div>
-    <div class="cap">${F?'우리 가족':'1인'} 1일 현지 경비 (항공·왕복 교통 제외) · ${esc(span(t,m))}</div>
+    <div class="cap">${F?'우리 가족':'1인'} 현지 경비 (항공·왕복 교통 제외) · ${esc(span(t,m))}</div>
     <div class="hfoot"><div><span>여행 총액</span><b class="num">${m.total!=null?won(m.total):'–'}</b></div><div class="r">${cmp}</div></div>`;
 }
 function renderCompare(){
@@ -355,11 +355,11 @@ function renderCompare(){
     const F=mode==='fam',mul=x=>F?x.m.fam:1,join=(...a)=>a.filter(Boolean).join(' · ');
     const who=x=>F?(x.m.fam<x.m.p?`우리 ${x.m.fam}명 / 전체 ${x.m.p}명`:`${x.m.fam}명`):'';
     const dn=(x,k)=>{const n=(x.t.details?.[k]||[]).length;return n?`상세 ${n}건`:''};
-    const top=ms.map(x=>({...x,v:x.m.daily==null?null:x.m.daily*mul(x),sub:join(who(x),x.m.missing.length&&x.m.daily!=null?x.m.missing.join(', ')+' 빠짐':'')}));
-    h+=barCard('daily',F?'우리 가족 1일 현지 경비':'1인 1일 현지 경비','항공·왕복 교통 제외',top,col,say(top,'하루','가장 적게 쓴'),true);
+    const top=ms.map(x=>({...x,v:x.m.daily==null?null:x.m.daily*mul(x),sub:join(who(x),`${x.m.nights}박 ${x.m.days}일`,x.m.missing.length&&x.m.daily!=null?x.m.missing.join(', ')+' 빠짐':'')}));
+    h+=barCard('daily',F?'우리 가족 현지 경비':'1인 현지 경비','항공·왕복 교통 제외',top,col,say(top,'','가장 적게 쓴'),true);
     for(const k of SHOW){
       const c=CATS.find(x=>x.k===k);
-      const rows=ms.map(x=>({...x,v:x.m.per[k]==null?null:x.m.per[k]*mul(x),sub:join(!F&&k==='lodging'&&x.m.room!=null?'방 값 1박 '+won(x.m.room):'',dn(x,k))}));
+      const rows=ms.map(x=>({...x,v:x.m.per[k]==null?null:x.m.per[k]*mul(x),sub:join(k==='lodging'&&x.m.night!=null?'1박당 '+won(x.m.night*mul(x)):'',dn(x,k))}));
       h+=barCard(k,c.n,(F?FUNIT:UNIT)[c.per],rows,col,say(rows,(F?FWORD:WORD)[c.per],k==='lodging'?'가장 싸게 잡은':k==='flight'?'가장 적게 든':'가장 적게 쓴'),false);
     }
   }else{
@@ -439,10 +439,10 @@ function fillForm(t){
 }
 function live(){
   const f=readForm();
-  if(isNaN(dnum(f.start))||isNaN(dnum(f.end))||dnum(f.end)<dnum(f.start)||f.people<1){$('#live').textContent='날짜와 인원수를 넣으면 1인 1일 경비를 바로 계산해요.';$('#nightHint').textContent='비워 두면 날짜로 계산해요.';return}
+  if(isNaN(dnum(f.start))||isNaN(dnum(f.end))||dnum(f.end)<dnum(f.start)||f.people<1){$('#live').textContent='날짜와 인원수를 넣으면 1인 경비를 바로 계산해요.';$('#nightHint').textContent='비워 두면 날짜로 계산해요.';return}
   const m=metrics(f);
   $('#nightHint').textContent=f.nights==null?`날짜로 계산하면 ${m.nights}박 ${m.days}일이에요.`:`${m.nights}박 ${m.days}일로 계산해요.`;
-  $('#live').textContent=m.daily!=null?`1인 1일 현지 경비 ${won(m.daily)} · 여행 총액 ${won(m.total)}`:m.total!=null?`여행 총액 ${won(m.total)}`:'금액을 넣으면 1인 1일 경비를 바로 계산해요.';
+  $('#live').textContent=m.daily!=null?`1인 현지 경비 ${won(m.daily)}${m.fam<m.p?` · 우리 가족 ${won(m.daily*m.fam)}`:''} · 여행 총액 ${won(m.total)}`:m.total!=null?`여행 총액 ${won(m.total)}`:'금액을 넣으면 1인 경비를 바로 계산해요.';
 }
 function openEditor(id,draft){
   const t=id?trips.find(x=>x.id===id):null;
