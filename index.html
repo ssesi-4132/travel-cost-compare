@@ -77,8 +77,8 @@ nav button[aria-selected=true]{background:var(--surf);color:var(--ink);box-shado
 .chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--line)}
 .chip[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
-.mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--sunk);padding:4px;border-radius:14px}
-.mode button{border:0;background:none;border-radius:11px;min-height:42px;font-size:15px;font-weight:600;color:var(--mute);cursor:pointer}
+.mode{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--sunk);padding:4px;border-radius:14px}
+.mode button{border:0;background:none;border-radius:11px;min-height:42px;padding:0 4px;font-size:14px;font-weight:600;color:var(--mute);cursor:pointer}
 .mode button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 
 .cards{display:grid;gap:12px}
@@ -130,6 +130,17 @@ td.na{color:var(--mute)}
 .fld input{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);min-height:48px}
 .fld input.amt{text-align:right;font-variant-numeric:tabular-nums}
 .fld .hint{font-size:12px;color:var(--mute);margin-top:4px}
+.dbtn{margin-top:4px;border:0;background:none;color:var(--acc-ink);font-size:13px;font-weight:600;padding:6px 0;cursor:pointer;min-height:36px;text-align:left}
+.fld.open{grid-column:1/-1}
+.dlist{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--sunk)}
+.drow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px;align-items:center}
+.drow input{min-height:44px;padding:8px 10px;font-size:15px;background:var(--surf)}
+.dx{border:0;background:none;color:var(--mute);width:36px;min-height:44px;font-size:20px;cursor:pointer}
+.dadd{justify-self:start;min-height:42px;font-size:14px}
+.dsum{font-size:13px;color:var(--mute)}.dsum.over{color:var(--neg);font-weight:600}
+.dl{list-style:none;margin:6px 0 0;padding:0 0 0 16px;font-size:13px;color:var(--mute)}
+.dl li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.dl li span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
 .sw{display:flex;gap:10px}
 .sw label{cursor:pointer;margin:0}
 .sw input{position:absolute;opacity:0;pointer-events:none}
@@ -166,7 +177,8 @@ textarea{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,
     <div class="banner" id="exNote" hidden>예시 여행이에요. 여행 목록에서 내 여행을 저장하면 예시는 사라져요.</div>
     <div class="chips" id="pick" role="group" aria-label="비교할 여행 고르기"></div>
     <div class="mode" role="group" aria-label="보기 기준">
-      <button data-mode="pp" aria-pressed="true">1인 1일 기준</button>
+      <button data-mode="pp" aria-pressed="true">1인 기준</button>
+      <button data-mode="fam" aria-pressed="false">우리 가족</button>
       <button data-mode="total" aria-pressed="false">여행 총액</button>
     </div>
     <div class="cards" id="cards"></div>
@@ -184,13 +196,14 @@ textarea{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,
         <div class="fld"><label for="fCountry">여행지</label><input id="fCountry" maxlength="20" placeholder="예: 일본, 제주" autocomplete="off"></div>
         <div class="fld"><label for="fStart">여행 시작일</label><input id="fStart" type="date"></div>
         <div class="fld"><label for="fEnd">여행 종료일</label><input id="fEnd" type="date"></div>
-        <div class="fld"><label for="fPeople">인원수</label><input id="fPeople" type="number" inputmode="numeric" min="1" max="50" step="1" value="1"></div>
+        <div class="fld"><label for="fPeople">전체 인원</label><input id="fPeople" type="number" inputmode="numeric" min="1" max="50" step="1" value="1"></div>
+        <div class="fld"><label for="fFam">우리 가족 인원</label><input id="fFam" type="number" inputmode="numeric" min="1" max="50" step="1" placeholder="전체와 같음"><div class="hint">다른 가족과 함께 갔을 때만 적어요.</div></div>
         <div class="fld"><label for="fNights">숙박 수</label><input id="fNights" type="number" inputmode="numeric" min="0" max="365" step="1" placeholder="자동"><div class="hint" id="nightHint">비워 두면 날짜로 계산해요.</div></div>
       </div>
       <div class="fld"><label for="fMemo">메모 (선택)</label><input id="fMemo" maxlength="60" placeholder="예: 성수기, 엔저" autocomplete="off"></div>
       <div class="fld"><label>막대 색</label><div class="sw" id="fColor" role="radiogroup" aria-label="막대 색"></div></div>
       <div>
-        <p class="note" style="margin-bottom:10px">일행 전체가 쓴 합계를 원으로 적어요. 모르는 칸은 비워 두면 그 항목 비교에서 빠져요. 국내 여행의 KTX·자가용 왕복 비용은 항공·왕복 교통에 적어요.</p>
+        <p class="note" style="margin-bottom:10px">일행 전체가 쓴 합계를 원으로 적어요. 다른 가족과 함께 갔다면 그 가족 몫까지 합쳐서 적어요. 모르는 칸은 비워 두면 그 항목 비교에서 빠져요. 국내 여행의 KTX·자가용 왕복 비용은 항공·왕복 교통에 적어요.</p>
         <div class="grid2 amts" id="amts"></div>
       </div>
       <div class="live" id="live" aria-live="polite"></div>
@@ -211,7 +224,7 @@ textarea{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,
       <div id="bkCopy" hidden><textarea id="bkText" readonly aria-label="백업 내용"></textarea><button class="btn" id="bkCopyBtn" style="margin-top:8px">내용 복사</button></div>
     </div>
     <div class="box"><h2>계산 기준</h2>
-      <p class="note" style="margin-top:6px">식비·현지 교통·입장료·쇼핑·기타는 1인 1일당, 숙박은 1인 1박당, 항공·왕복 교통은 1인당으로 나눠요. 1인 1일 현지 경비는 항공·왕복 교통을 뺀 금액이에요. 물가 상승은 반영하지 않아요.</p>
+      <p class="note" style="margin-top:6px">1인 기준에서 식비·현지 교통·입장료·쇼핑·기타는 1인 1일당, 숙박은 1인 1박당, 항공·왕복 교통은 1인당으로 나눠요. 1인 1일 현지 경비는 항공·왕복 교통을 뺀 금액이에요. 우리 가족 기준은 1인 금액에 우리 가족 인원을 곱한 금액이에요. 물가 상승은 반영하지 않아요.</p>
     </div>
   </section>
 </main>
@@ -237,6 +250,8 @@ const CATS=[
   {k:'etc',n:'기타',per:'day'}];
 const UNIT={person:'1인당',night:'1인 1박당',day:'1인 1일당'};
 const WORD={person:'1인',night:'1박에',day:'하루'};
+const FUNIT={person:'우리 가족 합계',night:'우리 가족 1박당',day:'우리 가족 1일당'};
+const FWORD={person:'가족 합계로',night:'1박에',day:'하루'};
 const SHOW=['lodging','food','transit','tickets','shopping','etc','flight'];
 const MAXSEL=4;
 const EX=[
@@ -248,7 +263,7 @@ const EX=[
    amounts:{flight:720000,lodging:510000,food:450000,transit:90000,tickets:70000,shopping:260000,etc:null}}];
 
 /* ---------- 상태 ---------- */
-let trips=[],loaded=false,db=null,local=false,tab='compare',mode=ls.get('tcc-mode')==='total'?'total':'pp';
+let trips=[],loaded=false,db=null,local=false,tab='compare',mode=['pp','fam','total'].includes(ls.get('tcc-mode'))?ls.get('tcc-mode'):'pp';
 let sel=ls.get('tcc-sel'),editing=null,openMemo=new Set(),undo=null,toastTimer;
 if(!Array.isArray(sel))sel=null;
 
@@ -256,7 +271,7 @@ if(!Array.isArray(sel))sel=null;
 const dnum=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN};
 const dayCount=t=>{const a=dnum(t.start),b=dnum(t.end);return a<=b?Math.round((b-a)/864e5)+1:1};
 function metrics(t){
-  const days=dayCount(t),nights=t.nights!=null?t.nights:Math.max(0,days-1),p=Math.max(1,t.people||1),per={};
+  const days=dayCount(t),nights=t.nights!=null?t.nights:Math.max(0,days-1),p=Math.max(1,t.people||1),fam=Math.min(p,Math.max(1,t.fam||p)),per={};
   let localSum=0,hasLocal=false,total=0,hasAny=false;const missing=[];
   for(const c of CATS){
     const a=t.amounts?.[c.k];
@@ -266,7 +281,7 @@ function metrics(t){
     per[c.k]=c.per==='person'?a/p:c.per==='night'?(nights>0?a/p/nights:null):a/p/days;
   }
   const lod=t.amounts?.lodging;
-  return{days,nights,p,per,missing,daily:hasLocal?localSum/p/days:null,total:hasAny?total:null,room:lod!=null&&nights>0?lod/nights:null};
+  return{days,nights,p,fam,per,missing,daily:hasLocal?localSum/p/days:null,total:hasAny?total:null,room:lod!=null&&nights>0?lod/nights:null};
 }
 const shown=()=>trips.length?trips:(loaded?EX:[]);
 const byDate=a=>a.slice().sort((x,y)=>(dnum(x.start)||0)-(dnum(y.start)||0)||String(x.id).localeCompare(String(y.id)));
@@ -279,7 +294,7 @@ function selected(){
   return{list,col};
 }
 const fmtDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${m[1]}.${m[2]}.${m[3]}`:''};
-const span=(t,m)=>`${m.nights}박 ${m.days}일 · ${m.p}명`;
+const span=(t,m)=>`${m.nights}박 ${m.days}일 · ${m.p}명`+(m.fam<m.p?` 중 우리 ${m.fam}명`:'');
 
 /* ---------- 문장 ---------- */
 function say(rows,word,cheapWord){
@@ -303,7 +318,12 @@ function barCard(key,title,unit,rows,col,sentence,wide){
       <span class="bn"><i style="background:var(--t${col.get(r.t.id)})"></i><span>${esc(r.t.name)}</span></span>
       <span class="bv num">${none?'기록 없음':won(r.v)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</span>
       <span class="bt">${none?'':`<i style="width:${(r.v/mx*100).toFixed(1)}%;background:var(--t${col.get(r.t.id)})"></i>`}</span></button>`;
-    if(openMemo.has(mk))h+=`<div class="bmemo">${esc(fmtDate(r.t.start))} · ${esc(span(r.t,r.m))}${r.t.memo?' · '+esc(r.t.memo):''}</div>`;
+    if(openMemo.has(mk)){
+      const ds=r.t.details?.[key]||[];
+      h+=`<div class="bmemo">${esc(fmtDate(r.t.start))} · ${esc(span(r.t,r.m))}${r.t.memo?' · '+esc(r.t.memo):''}${ds.length?' · 아래는 일행 전체가 쓴 금액':''}</div>`;
+      if(ds.length){const tot=r.t.amounts?.[key]||0,sum=ds.reduce((a,d)=>a+d.a,0);
+        h+='<ul class="dl">'+ds.map(d=>`<li><span>${esc(d.n||'이름 없음')}</span><span>${won(d.a)}</span></li>`).join('')+(tot>sum?`<li><span>그 외</span><span>${won(tot-sum)}</span></li>`:'')+'</ul>'}
+    }
   }
   if(sentence)h+=`<p class="say">${sentence}</p>`;
   return h+'</div>';
@@ -312,11 +332,12 @@ function renderHero(list){
   const el=$('#hero');
   if(!list.length){el.innerHTML=`<small>최근 여행</small><div class="big num">–</div><div class="cap">${loaded?'여행을 골라 주세요.':'불러오는 중이에요.'}</div>`;return}
   const t=list[list.length-1],m=metrics(t),prev=list.length>1?list[list.length-2]:null,pm=prev&&metrics(prev);
+  const F=mode==='fam',day=m.daily==null?null:m.daily*(F?m.fam:1);
   let cmp='<span>비교</span><b>–</b>';
-  if(pm&&pm.daily!=null&&m.daily!=null){const d=m.daily-pm.daily;cmp=`<span>${esc(prev.name)} 대비</span><b class="num ${d>0?'up':'down'}">${d>0?'+':'−'}${won(Math.abs(d))}</b>`}
+  if(pm&&pm.daily!=null&&day!=null){const d=day-pm.daily*(F?pm.fam:1);cmp=`<span>${esc(prev.name)} 대비</span><b class="num ${d>0?'up':'down'}">${d>0?'+':'−'}${won(Math.abs(d))}</b>`}
   el.innerHTML=`<small>최근 여행 · ${esc(t.name)}</small>
-    <div class="big num">${m.daily!=null?won(m.daily):'–'}</div>
-    <div class="cap">1인 1일 현지 경비 (항공·왕복 교통 제외) · ${esc(span(t,m))}</div>
+    <div class="big num">${day!=null?won(day):'–'}</div>
+    <div class="cap">${F?'우리 가족':'1인'} 1일 현지 경비 (항공·왕복 교통 제외) · ${esc(span(t,m))}</div>
     <div class="hfoot"><div><span>여행 총액</span><b class="num">${m.total!=null?won(m.total):'–'}</b></div><div class="r">${cmp}</div></div>`;
 }
 function renderCompare(){
@@ -330,12 +351,16 @@ function renderCompare(){
   if(!list.length){box.innerHTML='<div class="empty box wide">비교할 여행을 위에서 골라 주세요.</div>';return}
   const ms=list.map(t=>({t,m:metrics(t)}));
   let h='';
-  if(mode==='pp'){
-    h+=barCard('daily','1인 1일 현지 경비','항공·왕복 교통 제외',ms.map(x=>({...x,v:x.m.daily,sub:x.m.missing.length&&x.m.daily!=null?x.m.missing.join(', ')+' 빠짐':''})),col,say(ms.map(x=>({t:x.t,v:x.m.daily})),'하루','가장 적게 쓴'),true);
+  if(mode!=='total'){
+    const F=mode==='fam',mul=x=>F?x.m.fam:1,join=(...a)=>a.filter(Boolean).join(' · ');
+    const who=x=>F?(x.m.fam<x.m.p?`우리 ${x.m.fam}명 / 전체 ${x.m.p}명`:`${x.m.fam}명`):'';
+    const dn=(x,k)=>{const n=(x.t.details?.[k]||[]).length;return n?`상세 ${n}건`:''};
+    const top=ms.map(x=>({...x,v:x.m.daily==null?null:x.m.daily*mul(x),sub:join(who(x),x.m.missing.length&&x.m.daily!=null?x.m.missing.join(', ')+' 빠짐':'')}));
+    h+=barCard('daily',F?'우리 가족 1일 현지 경비':'1인 1일 현지 경비','항공·왕복 교통 제외',top,col,say(top,'하루','가장 적게 쓴'),true);
     for(const k of SHOW){
       const c=CATS.find(x=>x.k===k);
-      const rows=ms.map(x=>({...x,v:x.m.per[k],sub:k==='lodging'&&x.m.room!=null?'방 값 1박 '+won(x.m.room):''}));
-      h+=barCard(k,c.n,UNIT[c.per],rows,col,say(rows,WORD[c.per],k==='lodging'?'가장 싸게 잡은':k==='flight'?'가장 적게 든':'가장 적게 쓴'),false);
+      const rows=ms.map(x=>({...x,v:x.m.per[k]==null?null:x.m.per[k]*mul(x),sub:join(!F&&k==='lodging'&&x.m.room!=null?'방 값 1박 '+won(x.m.room):'',dn(x,k))}));
+      h+=barCard(k,c.n,(F?FUNIT:UNIT)[c.per],rows,col,say(rows,(F?FWORD:WORD)[c.per],k==='lodging'?'가장 싸게 잡은':k==='flight'?'가장 적게 든':'가장 적게 쓴'),false);
     }
   }else{
     const mx=Math.max(0,...ms.map(x=>x.m.total??0))||1;
@@ -371,20 +396,46 @@ function renderList(){
 
 /* ---------- 편집 ---------- */
 $('#fColor').innerHTML=[0,1,2,3].map(i=>`<label><input type="radio" name="fColor" id="fColor${i}" value="${i}" aria-label="${['청록','귤색','남보라','자주'][i]}"><span style="background:var(--t${i})"></span></label>`).join('');
-$('#amts').innerHTML=CATS.map(c=>`<div class="fld"><label for="a_${c.k}">${esc(c.n)}</label><input class="amt" id="a_${c.k}" inputmode="numeric" autocomplete="off" placeholder="기록 없음"></div>`).join('');
+$('#amts').innerHTML=CATS.map(c=>`<div class="fld"><label for="a_${c.k}">${esc(c.n)}</label><input class="amt" id="a_${c.k}" inputmode="numeric" autocomplete="off" placeholder="기록 없음"><button type="button" class="dbtn" data-dt="${c.k}">상세 내역 적기</button><div class="dlist" id="d_${c.k}" hidden></div></div>`).join('');
+let edD={},edOpen=new Set();
+const dsum=k=>(edD[k]||[]).reduce((a,d)=>a+(d.a||0),0);
+function drawDetail(k){
+  const box=$('#d_'+k),fld=box.closest('.fld'),list=edD[k]||[],open=edOpen.has(k);
+  fld.classList.toggle('open',open);box.hidden=!open;
+  fld.querySelector('.dbtn').textContent=open?'상세 접기':list.length?`상세 ${list.length}건 보기·고치기`:'상세 내역 적기';
+  if(!open){box.innerHTML='';return}
+  box.innerHTML=list.map((d,i)=>`<div class="drow"><input id="dn_${k}_${i}" data-dk="${k}" data-di="${i}" data-df="n" maxlength="30" placeholder="어디에 (예: 스시집)" value="${esc(d.n)}" aria-label="내용" autocomplete="off"><input class="amt" id="da_${k}_${i}" data-dk="${k}" data-di="${i}" data-df="a" inputmode="numeric" placeholder="금액" value="${esc(commas(d.a||null))}" aria-label="금액" autocomplete="off"><button type="button" class="dx" data-dk="${k}" data-del="${i}" aria-label="이 줄 삭제">×</button></div>`).join('')
+    +`<button type="button" class="btn dadd" data-dk="${k}" data-add="1">＋ 줄 추가</button><div class="dsum" id="ds_${k}"></div>`;
+  sumDetail(k);
+}
+function sumDetail(k){
+  const el=$('#ds_'+k);if(!el)return;const n=(edD[k]||[]).length,sum=dsum(k),tot=digits($('#a_'+k).value);
+  el.classList.remove('over');
+  if(!n){el.textContent='줄을 추가해서 어디에 얼마 썼는지 적어요.';return}
+  if(tot==null){el.textContent=`상세 합계 ${won(sum)} · 위 합계 칸이 비어 있어서, 저장하면 이 금액이 합계가 돼요.`;return}
+  if(sum>tot){el.classList.add('over');el.innerHTML=`상세 합계 ${won(sum)}이 합계보다 ${won(sum-tot)} 많아요. <button type="button" class="dbtn" data-dk="${k}" data-fit="1">합계를 ${won(sum)}으로 맞추기</button>`;return}
+  el.textContent=`상세 합계 ${won(sum)} · 나머지 ${won(tot-sum)}`;
+}
 const digits=s=>{const d=String(s??'').replace(/[^\d]/g,'');return d===''?null:Math.min(+d,9999999999)};
 const commas=n=>n==null?'':Number(n).toLocaleString('ko-KR');
 function readForm(){
-  const amounts={};for(const c of CATS)amounts[c.k]=digits($('#a_'+c.k).value);
-  const nv=$('#fNights').value.trim(),col=document.querySelector('input[name=fColor]:checked');
+  const amounts={},details={};
+  for(const c of CATS){
+    const list=(edD[c.k]||[]).filter(d=>d.n.trim()||d.a>0).map(d=>({n:d.n.trim(),a:d.a||0}));
+    amounts[c.k]=digits($('#a_'+c.k).value);
+    if(list.length){details[c.k]=list;if(amounts[c.k]==null)amounts[c.k]=list.reduce((a,d)=>a+d.a,0)}
+  }
+  const fv=$('#fFam').value.trim(),nv=$('#fNights').value.trim(),col=document.querySelector('input[name=fColor]:checked');
   return{name:$('#fName').value.trim(),country:$('#fCountry').value.trim(),start:$('#fStart').value,end:$('#fEnd').value,
-    people:Math.round(+$('#fPeople').value)||0,nights:nv===''?null:Math.max(0,Math.round(+nv)||0),memo:$('#fMemo').value.trim(),color:col?+col.value:0,amounts};
+    people:Math.round(+$('#fPeople').value)||0,fam:fv===''?null:Math.max(1,Math.round(+fv)||1),details,nights:nv===''?null:Math.max(0,Math.round(+nv)||0),memo:$('#fMemo').value.trim(),color:col?+col.value:0,amounts};
 }
 function fillForm(t){
   $('#fName').value=t.name||'';$('#fCountry').value=t.country||'';$('#fStart').value=t.start||'';$('#fEnd').value=t.end||'';
   $('#fPeople').value=t.people||1;$('#fNights').value=t.nights==null?'':t.nights;$('#fMemo').value=t.memo||'';
   const c=$('#fColor'+(((t.color|0)%4+4)%4));if(c)c.checked=true;
-  for(const k of CATS)$('#a_'+k.k).value=commas(t.amounts?.[k.k]);
+  $('#fFam').value=t.fam==null||t.fam>=(t.people||1)?'':t.fam;
+  edD={};edOpen=new Set();
+  for(const k of CATS){$('#a_'+k.k).value=commas(t.amounts?.[k.k]);edD[k.k]=(t.details?.[k.k]||[]).map(d=>({n:d.n||'',a:d.a||0}));drawDetail(k.k)}
 }
 function live(){
   const f=readForm();
@@ -404,15 +455,30 @@ function openEditor(id,draft){
 }
 function closeEditor(){editing=null;$('#editor').hidden=true;$('#listView').hidden=false}
 $('#editor').addEventListener('input',e=>{
-  if(e.target.classList.contains('amt')){const n=digits(e.target.value);e.target.value=commas(n)}
+  const t=e.target;
+  if(t.classList.contains('amt')){const n=digits(t.value);t.value=commas(n)}
+  if(t.dataset.dk&&t.dataset.df){const d=edD[t.dataset.dk]?.[+t.dataset.di];if(d){if(t.dataset.df==='n')d.n=t.value;else d.a=digits(t.value)||0}sumDetail(t.dataset.dk)}
+  else if(t.id.startsWith('a_'))sumDetail(t.id.slice(2));
   live();
+});
+$('#editor').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.dt){const k=b.dataset.dt;if(edOpen.has(k))edOpen.delete(k);else{edOpen.add(k);if(!(edD[k]||[]).length)edD[k]=[{n:'',a:0}]}
+    edD[k]=(edD[k]||[]).filter(d=>edOpen.has(k)||d.n.trim()||d.a>0);drawDetail(k);if(edOpen.has(k))$('#dn_'+k+'_0')?.focus();return}
+  const k=b.dataset.dk;if(!k)return;
+  if(b.dataset.add){if((edD[k]=edD[k]||[]).length>=30)return;edD[k].push({n:'',a:0});drawDetail(k);$('#dn_'+k+'_'+(edD[k].length-1))?.focus()}
+  else if(b.dataset.del!==undefined){edD[k].splice(+b.dataset.del,1);drawDetail(k);live()}
+  else if(b.dataset.fit){$('#a_'+k).value=commas(dsum(k));sumDetail(k);live()}
 });
 $('#editor').addEventListener('submit',async e=>{
   e.preventDefault();const f=readForm(),er=$('#edErr');
   if(!f.name){er.textContent='여행 이름을 적어 주세요.';$('#fName').focus();return}
   if(isNaN(dnum(f.start))||isNaN(dnum(f.end))){er.textContent='여행 시작일과 종료일을 골라 주세요.';return}
   if(dnum(f.end)<dnum(f.start)){er.textContent='종료일이 시작일보다 빨라요. 날짜를 확인해 주세요.';return}
-  if(f.people<1){er.textContent='인원수는 1명 이상이어야 해요.';return}
+  if(f.people<1){er.textContent='전체 인원은 1명 이상이어야 해요.';return}
+  if(f.fam!=null&&f.fam>f.people){er.textContent='우리 가족 인원이 전체 인원보다 많아요. 숫자를 확인해 주세요.';$('#fFam').focus();return}
+  for(const c of CATS){const sum=(f.details[c.k]||[]).reduce((a,d)=>a+d.a,0);
+    if(sum>(f.amounts[c.k]??0)){er.textContent=`${c.n} 상세 합계가 합계보다 커요. 합계를 맞추거나 상세 금액을 고쳐 주세요.`;edOpen.add(c.k);drawDetail(c.k);return}}
   if(!loaded){er.textContent='아직 불러오는 중이에요. 잠시 뒤에 다시 저장해 주세요.';return}
   const old=editing.id?trips.find(x=>x.id===editing.id):null;
   const t={...f,id:editing.id||uid(),created:old?.created||Date.now()};
@@ -432,8 +498,11 @@ $('#list').addEventListener('click',e=>{const b=e.target.closest('.trip');if(!b)
 /* ---------- 저장 ---------- */
 function clean(t){
   const amounts={};for(const c of CATS){const a=t.amounts?.[c.k];amounts[c.k]=typeof a==='number'&&isFinite(a)&&a>=0?Math.round(a):null}
-  return{name:String(t.name||'').slice(0,30),country:String(t.country||'').slice(0,20),start:String(t.start||''),end:String(t.end||''),
-    people:Math.min(50,Math.max(1,Math.round(+t.people)||1)),nights:t.nights==null||!isFinite(+t.nights)?null:Math.max(0,Math.round(+t.nights)),
+  const people=Math.min(50,Math.max(1,Math.round(+t.people)||1)),details={};
+  for(const c of CATS){const d=Array.isArray(t.details?.[c.k])?t.details[c.k]:[];
+    const out=d.map(x=>({n:String(x?.n||'').slice(0,30),a:Math.max(0,Math.round(+x?.a)||0)})).filter(x=>x.a>0||x.n).slice(0,30);if(out.length)details[c.k]=out}
+  return{details,fam:t.fam==null||!(+t.fam>0)?null:Math.min(people,Math.round(+t.fam)),name:String(t.name||'').slice(0,30),country:String(t.country||'').slice(0,20),start:String(t.start||''),end:String(t.end||''),
+    people,nights:t.nights==null||!isFinite(+t.nights)?null:Math.max(0,Math.round(+t.nights)),
     memo:String(t.memo||'').slice(0,60),color:((Math.round(+t.color)||0)%4+4)%4,amounts,created:+t.created||Date.now()};
 }
 async function saveTrip(t){
