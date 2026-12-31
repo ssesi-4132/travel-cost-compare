@@ -190,7 +190,7 @@ textarea{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,
       <div class="fld"><label for="fMemo">메모 (선택)</label><input id="fMemo" maxlength="60" placeholder="예: 성수기, 엔저" autocomplete="off"></div>
       <div class="fld"><label>막대 색</label><div class="sw" id="fColor" role="radiogroup" aria-label="막대 색"></div></div>
       <div>
-        <p class="note" style="margin-bottom:10px">일행 전체가 쓴 합계를 원으로 적어요. 모르는 칸은 비워 두면 그 항목 비교에서 빠져요.</p>
+        <p class="note" style="margin-bottom:10px">일행 전체가 쓴 합계를 원으로 적어요. 모르는 칸은 비워 두면 그 항목 비교에서 빠져요. 국내 여행의 KTX·자가용 왕복 비용은 항공·왕복 교통에 적어요.</p>
         <div class="grid2 amts" id="amts"></div>
       </div>
       <div class="live" id="live" aria-live="polite"></div>
@@ -211,7 +211,7 @@ textarea{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,
       <div id="bkCopy" hidden><textarea id="bkText" readonly aria-label="백업 내용"></textarea><button class="btn" id="bkCopyBtn" style="margin-top:8px">내용 복사</button></div>
     </div>
     <div class="box"><h2>계산 기준</h2>
-      <p class="note" style="margin-top:6px">식비·현지 교통·입장료·쇼핑·기타는 1인 1일당, 숙박은 1인 1박당, 항공은 1인당으로 나눠요. 1인 1일 현지 경비는 항공을 뺀 금액이에요. 물가 상승은 반영하지 않아요.</p>
+      <p class="note" style="margin-top:6px">식비·현지 교통·입장료·쇼핑·기타는 1인 1일당, 숙박은 1인 1박당, 항공·왕복 교통은 1인당으로 나눠요. 1인 1일 현지 경비는 항공·왕복 교통을 뺀 금액이에요. 물가 상승은 반영하지 않아요.</p>
     </div>
   </section>
 </main>
@@ -228,7 +228,7 @@ const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 
 /* ---------- 기준 ---------- */
 const CATS=[
-  {k:'flight',n:'항공',per:'person'},
+  {k:'flight',n:'항공·왕복 교통',per:'person'},
   {k:'lodging',n:'숙박',per:'night'},
   {k:'food',n:'식비',per:'day'},
   {k:'transit',n:'현지 교통',per:'day'},
@@ -316,7 +316,7 @@ function renderHero(list){
   if(pm&&pm.daily!=null&&m.daily!=null){const d=m.daily-pm.daily;cmp=`<span>${esc(prev.name)} 대비</span><b class="num ${d>0?'up':'down'}">${d>0?'+':'−'}${won(Math.abs(d))}</b>`}
   el.innerHTML=`<small>최근 여행 · ${esc(t.name)}</small>
     <div class="big num">${m.daily!=null?won(m.daily):'–'}</div>
-    <div class="cap">1인 1일 현지 경비 (항공 제외) · ${esc(span(t,m))}</div>
+    <div class="cap">1인 1일 현지 경비 (항공·왕복 교통 제외) · ${esc(span(t,m))}</div>
     <div class="hfoot"><div><span>여행 총액</span><b class="num">${m.total!=null?won(m.total):'–'}</b></div><div class="r">${cmp}</div></div>`;
 }
 function renderCompare(){
@@ -331,15 +331,15 @@ function renderCompare(){
   const ms=list.map(t=>({t,m:metrics(t)}));
   let h='';
   if(mode==='pp'){
-    h+=barCard('daily','1인 1일 현지 경비','항공 제외',ms.map(x=>({...x,v:x.m.daily,sub:x.m.missing.length&&x.m.daily!=null?x.m.missing.join(', ')+' 빠짐':''})),col,say(ms.map(x=>({t:x.t,v:x.m.daily})),'하루','가장 적게 쓴'),true);
+    h+=barCard('daily','1인 1일 현지 경비','항공·왕복 교통 제외',ms.map(x=>({...x,v:x.m.daily,sub:x.m.missing.length&&x.m.daily!=null?x.m.missing.join(', ')+' 빠짐':''})),col,say(ms.map(x=>({t:x.t,v:x.m.daily})),'하루','가장 적게 쓴'),true);
     for(const k of SHOW){
       const c=CATS.find(x=>x.k===k);
       const rows=ms.map(x=>({...x,v:x.m.per[k],sub:k==='lodging'&&x.m.room!=null?'방 값 1박 '+won(x.m.room):''}));
-      h+=barCard(k,c.n,UNIT[c.per],rows,col,say(rows,WORD[c.per],k==='lodging'?'가장 싸게 잡은':k==='flight'?'가장 싸게 끊은':'가장 적게 쓴'),false);
+      h+=barCard(k,c.n,UNIT[c.per],rows,col,say(rows,WORD[c.per],k==='lodging'?'가장 싸게 잡은':k==='flight'?'가장 적게 든':'가장 적게 쓴'),false);
     }
   }else{
     const mx=Math.max(0,...ms.map(x=>x.m.total??0))||1;
-    h+='<div class="box wide"><h2>여행 총액<small>일행 전체 · 항공 포함</small></h2>';
+    h+='<div class="box wide"><h2>여행 총액<small>일행 전체 · 항공·왕복 교통 포함</small></h2>';
     for(const x of ms){
       const mk='total|'+x.t.id,none=x.m.total==null;
       h+=`<button class="brow${none?' none':''}" data-memo="${esc(mk)}" aria-expanded="${openMemo.has(mk)}">
