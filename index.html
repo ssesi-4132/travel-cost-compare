@@ -181,9 +181,9 @@ textarea{width:100%;min-height:120px;margin-top:10px;font:13px/1.4 ui-monospace,
       <h2 id="edTitle">여행 추가</h2>
       <div class="grid2">
         <div class="fld"><label for="fName">여행 이름</label><input id="fName" maxlength="30" placeholder="예: 후쿠오카 겨울" autocomplete="off"></div>
-        <div class="fld"><label for="fCountry">나라</label><input id="fCountry" maxlength="20" placeholder="예: 일본" autocomplete="off"></div>
-        <div class="fld"><label for="fStart">출발일</label><input id="fStart" type="date"></div>
-        <div class="fld"><label for="fEnd">귀국일</label><input id="fEnd" type="date"></div>
+        <div class="fld"><label for="fCountry">여행지</label><input id="fCountry" maxlength="20" placeholder="예: 일본, 제주" autocomplete="off"></div>
+        <div class="fld"><label for="fStart">여행 시작일</label><input id="fStart" type="date"></div>
+        <div class="fld"><label for="fEnd">여행 종료일</label><input id="fEnd" type="date"></div>
         <div class="fld"><label for="fPeople">인원수</label><input id="fPeople" type="number" inputmode="numeric" min="1" max="50" step="1" value="1"></div>
         <div class="fld"><label for="fNights">숙박 수</label><input id="fNights" type="number" inputmode="numeric" min="0" max="365" step="1" placeholder="자동"><div class="hint" id="nightHint">비워 두면 날짜로 계산해요.</div></div>
       </div>
@@ -410,8 +410,8 @@ $('#editor').addEventListener('input',e=>{
 $('#editor').addEventListener('submit',async e=>{
   e.preventDefault();const f=readForm(),er=$('#edErr');
   if(!f.name){er.textContent='여행 이름을 적어 주세요.';$('#fName').focus();return}
-  if(isNaN(dnum(f.start))||isNaN(dnum(f.end))){er.textContent='출발일과 귀국일을 골라 주세요.';return}
-  if(dnum(f.end)<dnum(f.start)){er.textContent='귀국일이 출발일보다 빨라요. 날짜를 확인해 주세요.';return}
+  if(isNaN(dnum(f.start))||isNaN(dnum(f.end))){er.textContent='여행 시작일과 종료일을 골라 주세요.';return}
+  if(dnum(f.end)<dnum(f.start)){er.textContent='종료일이 시작일보다 빨라요. 날짜를 확인해 주세요.';return}
   if(f.people<1){er.textContent='인원수는 1명 이상이어야 해요.';return}
   if(!loaded){er.textContent='아직 불러오는 중이에요. 잠시 뒤에 다시 저장해 주세요.';return}
   const old=editing.id?trips.find(x=>x.id===editing.id):null;
